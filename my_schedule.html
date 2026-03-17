@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Routine">
+<title>My Routine</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F2ED;
+  --card: #FFFFFF;
+  --text-primary: #1C1A17;
+  --text-secondary: #6B6760;
+  --text-tertiary: #A09D98;
+  --border: rgba(0,0,0,0.07);
+  --border-md: rgba(0,0,0,0.12);
+
+  --morning: #C97F12;
+  --morning-bg: #FEF4E3;
+  --morning-text: #7A4D00;
+  --morning-mid: #EF9F27;
+
+  --afternoon: #1D9E75;
+  --afternoon-bg: #E8F7F2;
+  --afternoon-text: #0D5C45;
+  --afternoon-mid: #30B98A;
+
+  --purple: #7B6FD4;
+  --purple-bg: #F0EEFF;
+  --purple-text: #4A3FA8;
+
+  --pink: #C44F7A;
+  --pink-bg: #FCEEF4;
+  --pink-text: #8B2F52;
+
+  --gray: #888780;
+  --gray-bg: #F1EFE8;
+  --gray-text: #444441;
+
+  --teal: #1D9E75;
+  --teal-bg: #E8F7F2;
+
+  --amber: #C97F12;
+
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease;
+}
+.screen.hidden { transform: translateX(100%); opacity: 0; pointer-events: none; }
+.screen.slide-left { transform: translateX(-8%); opacity: 0; pointer-events: none; }
+
+/* ── HOME ── */
+#homeScreen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: 40px;
+}
+
+.home-hero {
+  padding: 64px 24px 28px;
+  background: var(--bg);
+}
+
+.home-greeting {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+}
+
+.home-title {
+  font-family: 'Lora', serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+.home-title em {
+  font-style: italic;
+  color: var(--morning);
+}
+
+.home-date {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* Low spoon toggle on home */
+.home-toggle {
+  margin: 4px 20px 0;
+  background: white;
+  border: 0.5px solid var(--border-md);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.toggle-left .tl-title { font-size: 14px; font-weight: 500; }
+.toggle-left .tl-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+.switch {
+  position: relative; width: 50px; height: 28px; flex-shrink: 0;
+}
+.switch input { display: none; }
+.knob {
+  position: absolute; inset: 0;
+  background: #D8D5CE;
+  border-radius: 28px;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.knob:before {
+  content: '';
+  position: absolute;
+  width: 22px; height: 22px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.25s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+.switch input:checked + .knob { background: var(--pink); }
+.switch input:checked + .knob:before { transform: translateX(22px); }
+
+/* Route cards on home */
+.home-cards {
+  padding: 20px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.route-card {
+  border-radius: var(--r);
+  padding: 24px 22px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: none;
+  -webkit-user-select: none; user-select: none;
+}
+.route-card:active { transform: scale(0.98); }
+
+.route-card.morning-card {
+  background: #FDF5E7;
+  border: 0.5px solid rgba(201,127,18,0.2);
+}
+.route-card.afternoon-card {
+  background: #E9F7F3;
+  border: 0.5px solid rgba(29,158,117,0.2);
+}
+
+.rc-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.morning-card .rc-eyebrow { color: var(--morning-text); }
+.afternoon-card .rc-eyebrow { color: var(--afternoon-text); }
+
+.rc-title {
+  font-family: 'Lora', serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.morning-card .rc-title { color: var(--morning-text); }
+.afternoon-card .rc-title { color: var(--afternoon-text); }
+
+.rc-subtitle {
+  font-size: 13px;
+  margin-top: 4px;
+  opacity: 0.75;
+}
+.morning-card .rc-subtitle { color: var(--morning-text); }
+.afternoon-card .rc-subtitle { color: var(--afternoon-text); }
+
+.rc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.rc-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.morning-card .rc-pill { background: rgba(201,127,18,0.15); color: var(--morning-text); }
+.afternoon-card .rc-pill { background: rgba(29,158,117,0.15); color: var(--afternoon-text); }
+
+.rc-arrow {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  font-size: 22px;
+  opacity: 0.4;
+}
+.morning-card .rc-arrow { color: var(--morning); }
+.afternoon-card .rc-arrow { color: var(--afternoon); }
+
+/* Decorative circle */
+.rc-deco {
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  opacity: 0.08;
+}
+.morning-card .rc-deco { background: var(--morning); }
+.afternoon-card .rc-deco { background: var(--afternoon); }
+
+/* ── INNER SCREENS (morning / afternoon) ── */
+#morningScreen, #afternoonScreen {
+  padding-bottom: 48px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 52px 20px 16px;
+}
+
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: white;
+  border: 0.5px solid var(--border-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: background 0.12s;
+}
+.back-btn:active { background: var(--bg); }
+
+.top-bar-title {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+.morning-accent { color: var(--morning); }
+.afternoon-accent { color: var(--afternoon); }
+
+/* Inline toggle strip */
+.inline-toggle {
+  margin: 0 20px 16px;
+  background: white;
+  border: 0.5px solid var(--border-md);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.it-label { font-size: 13px; color: var(--text-secondary); }
+.it-label strong { font-weight: 500; color: var(--text-primary); }
+
+/* Day tabs */
+.tabs-wrap {
+  overflow-x: auto;
+  padding: 0 20px 12px;
+  display: flex;
+  gap: 8px;
+  scrollbar-width: none;
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+
+.tab {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 0.5px solid var(--border-md);
+  background: white;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  -webkit-user-select: none; user-select: none;
+}
+.morning-tab.tab.active { background: var(--morning); color: white; border-color: var(--morning); }
+.afternoon-tab.tab.active { background: var(--afternoon); color: white; border-color: var(--afternoon); }
+
+/* Day views */
+.day-view { display: none; padding: 0 20px; }
+.day-view.visible { display: block; }
+
+.day-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.day-badge .bdot { width: 6px; height: 6px; border-radius: 50%; }
+
+.day-badge.pilates { background: var(--purple-bg); color: var(--purple-text); }
+.day-badge.pilates .bdot { background: var(--purple); }
+.day-badge.gym { background: var(--teal-bg); color: var(--afternoon-text); }
+.day-badge.gym .bdot { background: var(--teal); }
+.day-badge.rest-badge { background: var(--gray-bg); color: var(--gray-text); }
+.day-badge.rest-badge .bdot { background: var(--gray); }
+
+.blocks { display: flex; flex-direction: column; gap: 8px; }
+
+.block {
+  background: white;
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.block.purple { border-left: 3px solid var(--purple); }
+.block.teal   { border-left: 3px solid var(--teal); }
+.block.amber  { border-left: 3px solid var(--amber); }
+.block.gray   { border-left: 3px solid #C8C5BE; }
+.block.pink   { border-left: 3px solid var(--pink); }
+.block.green  { border-left: 3px solid var(--afternoon); }
+.block.blue   { border-left: 3px solid #378ADD; }
+
+.bdot-wrap { margin-top: 5px; flex-shrink: 0; }
+.block-dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot-purple { background: var(--purple); }
+.dot-teal   { background: var(--teal); }
+.dot-amber  { background: var(--amber); }
+.dot-gray   { background: var(--gray); }
+.dot-pink   { background: var(--pink); }
+.dot-green  { background: var(--afternoon); }
+.dot-blue   { background: #378ADD; }
+
+.block-body { flex: 1; }
+.block-title { font-size: 14px; font-weight: 500; }
+.block-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+.block-time { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; margin-top: 3px; }
+
+.note-card {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.note-morning { background: var(--morning-bg); color: var(--morning-text); border: 0.5px solid rgba(201,127,18,0.18); }
+.note-afternoon { background: var(--afternoon-bg); color: var(--afternoon-text); border: 0.5px solid rgba(29,158,117,0.18); }
+
+/* Legend */
+.legend {
+  margin: 20px 20px 0;
+  background: white;
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.legend-title { font-size: 11px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+.leg-items { display: flex; flex-wrap: wrap; gap: 10px; }
+.leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Gym option toggle on afternoon rest days */
+.gym-chooser {
+  margin-bottom: 12px;
+  background: white;
+  border: 0.5px solid var(--border-md);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.gym-chooser-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 10px 14px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.gym-opts { display: flex; gap: 0; }
+.gym-opt {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-top: 0.5px solid var(--border);
+  transition: all 0.15s;
+  -webkit-user-select: none; user-select: none;
+}
+.gym-opt:first-child { border-right: 0.5px solid var(--border); }
+.gym-opt.active { background: var(--afternoon-bg); color: var(--afternoon-text); }
+
+/* ── PROFILE BUTTON ON HOME ── */
+.home-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.profile-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--r-sm);
+  transition: background 0.12s;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.profile-btn:active { background: rgba(0,0,0,0.05); }
+
+.profile-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--purple-bg);
+  color: var(--purple-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 500;
+  border: 0.5px solid rgba(123,111,212,0.25);
+}
+
+.profile-btn-name {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  max-width: 54px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── PROFILE SCREEN ── */
+.profile-section {
+  margin: 16px 20px 0;
+  background: white;
+  border: 0.5px solid var(--border-md);
+  border-radius: var(--r);
+  padding: 18px 16px;
+}
+
+.profile-avatar-large {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--purple-bg);
+  color: var(--purple-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  font-weight: 500;
+  border: 0.5px solid rgba(123,111,212,0.25);
+  margin: 0 auto 18px;
+}
+
+.profile-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.profile-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--r-sm);
+  border: 0.5px solid var(--border-md);
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.profile-input:focus { border-color: var(--purple); }
+.profile-input::placeholder { color: var(--text-tertiary); }
+
+.profile-field-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.profile-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.profile-section-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.gym-defaults {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 0.5px solid var(--border-md);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.gym-default-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 0.5px solid var(--border);
+  background: white;
+}
+.gym-default-row:last-child { border-bottom: none; }
+
+.gym-default-day {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.gym-default-day span {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-left: 6px;
+}
+
+.gym-switch-sm {
+  position: relative; width: 40px; height: 24px; flex-shrink: 0;
+}
+.gym-switch-sm input { display: none; }
+.gym-knob-sm {
+  position: absolute; inset: 0;
+  background: #D8D5CE;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.gym-knob-sm:before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.gym-switch-sm input:checked + .gym-knob-sm { background: var(--afternoon); }
+.gym-switch-sm input:checked + .gym-knob-sm:before { transform: translateX(16px); }
+
+.profile-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.profile-toggle-label { font-size: 14px; color: var(--text-primary); }
+
+.profile-save-btn {
+  text-align: center;
+  padding: 14px;
+  background: var(--text-primary);
+  color: white;
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.profile-save-btn:active { opacity: 0.8; }
+
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.day-view.visible { animation: fadeUp 0.2s ease; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ HOME SCREEN ════════════════ -->
+<div class="screen" id="homeScreen">
+  <div class="home-hero">
+    <div class="home-hero-top">
+      <div>
+        <div class="home-greeting">Your daily plan</div>
+        <h1 class="home-title">Good<br><em id="timeGreet">morning</em> ☀️</h1>
+        <div class="home-date" id="homeDate"></div>
+      </div>
+      <div class="profile-btn" onclick="goToProfile()">
+        <div class="profile-avatar" id="profileAvatar">✦</div>
+        <div class="profile-btn-name" id="profileNameDisplay">My Routine</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-toggle">
+    <div class="toggle-left">
+      <div class="tl-title">Low-spoon mode</div>
+      <div class="tl-sub">Gentler alternatives across all routines</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="globalLow" onchange="syncToggle()">
+      <span class="knob"></span>
+    </label>
+  </div>
+
+  <div class="home-cards">
+    <div class="route-card morning-card" onclick="goTo('morning')">
+      <div class="rc-deco"></div>
+      <div>
+        <div class="rc-eyebrow">Part one</div>
+        <div class="rc-title">Morning<br>Routine</div>
+        <div class="rc-subtitle">Wake up · Pilates · Puppy time</div>
+        <div class="rc-pills">
+          <span class="rc-pill">Pilates Tue–Sat</span>
+          <span class="rc-pill">15 min drive</span>
+          <span class="rc-pill">Puppy time</span>
+        </div>
+      </div>
+      <div class="rc-arrow">→</div>
+    </div>
+
+    <div class="route-card afternoon-card" onclick="goTo('afternoon')">
+      <div class="rc-deco"></div>
+      <div>
+        <div class="rc-eyebrow">Part two</div>
+        <div class="rc-title">Afternoon<br>Routine</div>
+        <div class="rc-subtitle">Gym · Cycling · Strength · Rest</div>
+        <div class="rc-pills">
+          <span class="rc-pill">Gym optional</span>
+          <span class="rc-pill">15 min drive</span>
+          <span class="rc-pill">Cycling + strength</span>
+        </div>
+      </div>
+      <div class="rc-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ MORNING SCREEN ════════════════ -->
+<div class="screen hidden" id="morningScreen">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="top-bar-title"><span class="morning-accent">Morning</span> Routine</div>
+  </div>
+
+  <div class="inline-toggle">
+    <div class="it-label"><strong>Low-spoon mode</strong> — gentler alternatives</div>
+    <label class="switch">
+      <input type="checkbox" id="morningLow" onchange="syncFromChild('morningLow')">
+      <span class="knob"></span>
+    </label>
+  </div>
+
+  <div class="tabs-wrap" id="morningTabs"></div>
+  <div id="morningViews"></div>
+
+  <div class="legend">
+    <div class="legend-title">Key</div>
+    <div class="leg-items">
+      <div class="leg"><div class="leg-dot dot-purple"></div>Pilates / drive</div>
+      <div class="leg"><div class="leg-dot dot-teal"></div>Puppy time</div>
+      <div class="leg"><div class="leg-dot dot-amber"></div>Morning routine</div>
+      <div class="leg"><div class="leg-dot dot-gray"></div>Buffer / free</div>
+      <div class="leg"><div class="leg-dot dot-pink"></div>Low-spoon swap</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ AFTERNOON SCREEN ════════════════ -->
+<div class="screen hidden" id="afternoonScreen">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="top-bar-title"><span class="afternoon-accent">Afternoon</span> Routine</div>
+  </div>
+
+  <div class="inline-toggle">
+    <div class="it-label"><strong>Low-spoon mode</strong> — gentler alternatives</div>
+    <label class="switch">
+      <input type="checkbox" id="afternoonLow" onchange="syncFromChild('afternoonLow')">
+      <span class="knob"></span>
+    </label>
+  </div>
+
+  <div class="tabs-wrap" id="afternoonTabs"></div>
+  <div id="afternoonViews"></div>
+
+  <div class="legend">
+    <div class="legend-title">Key</div>
+    <div class="leg-items">
+      <div class="leg"><div class="leg-dot dot-green"></div>Gym / workout</div>
+      <div class="leg"><div class="leg-dot dot-blue"></div>Cycling</div>
+      <div class="leg"><div class="leg-dot dot-teal"></div>Strength</div>
+      <div class="leg"><div class="leg-dot dot-amber"></div>Wind-down</div>
+      <div class="leg"><div class="leg-dot dot-gray"></div>Free / buffer</div>
+      <div class="leg"><div class="leg-dot dot-pink"></div>Low-spoon swap</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+
+const morningDays = [
+  {
+    name: 'Mon', hasPilates: false, type: 'rest',
+    note: 'Monday is your reset day — no class, no pressure.',
+    normal: [
+      { time: '8:00–8:20', title: 'Wake up & hydrate', sub: 'No pressure start — lie in if needed', dot: 'amber' },
+      { time: '8:20–8:50', title: 'Morning routine', sub: 'Meds, face, get dressed at your pace', dot: 'amber' },
+      { time: '8:50–9:20', title: 'Puppy time', sub: 'Walk or enrichment, your call', dot: 'teal' },
+      { time: '9:20–10:00', title: 'Free / breakfast', sub: 'Eat, scroll, stim — no agenda', dot: 'gray' },
+      { time: '10:00+', title: 'Day begins', sub: 'Rest day — be gentle with yourself', dot: 'gray' },
+    ],
+    low: [
+      { time: '9:00–9:15', title: 'Minimal wake-up', sub: 'Just meds + water, nothing else required', dot: 'pink' },
+      { time: '9:15–9:30', title: 'Puppy enrichment only', sub: 'Snuffle mat or lick mat — no walk needed', dot: 'pink' },
+      { time: '9:30+', title: 'Rest day continues', sub: 'Couch, warmth, zero obligations', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Tue', hasPilates: true, type: 'pilates',
+    note: 'Low-spoon: skip the walk, do enrichment instead. Still attend class if you can — movement can help.',
+    normal: [
+      { time: '8:30–8:50', title: 'Wake up & hydrate', sub: 'Gentle start, water + meds', dot: 'amber' },
+      { time: '8:50–9:20', title: 'Morning routine', sub: 'Get dressed incl. Pilates gear', dot: 'amber' },
+      { time: '9:20–9:45', title: 'Puppy time', sub: 'Short walk or enrichment', dot: 'teal' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive — leave on time', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: '40 min class', dot: 'purple' },
+      { time: '10:55–11:15', title: 'Drive home + decompress', sub: 'Wind down from social energy', dot: 'gray' },
+    ],
+    low: [
+      { time: '8:45–9:00', title: 'Bare minimum routine', sub: 'Meds, comfy clothes, water', dot: 'pink' },
+      { time: '9:00–9:15', title: 'Puppy enrichment only', sub: 'Lick mat counts as enrichment', dot: 'pink' },
+      { time: '9:15–9:45', title: 'Prep & rest before drive', sub: 'Sit, breathe, no extras', dot: 'gray' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: 'Modify movements as needed', dot: 'purple' },
+      { time: '10:55–11:30', title: 'Drive home + full rest', sub: 'Cancel anything else this morning', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Wed', hasPilates: true, type: 'pilates',
+    note: 'Midweek — same structure as Tuesday. Swap walk for enrichment on tired days.',
+    normal: [
+      { time: '8:30–8:50', title: 'Wake up & hydrate', sub: 'Gentle start, water + meds', dot: 'amber' },
+      { time: '8:50–9:20', title: 'Morning routine', sub: 'Get dressed incl. Pilates gear', dot: 'amber' },
+      { time: '9:20–9:45', title: 'Puppy time', sub: 'Short walk or enrichment', dot: 'teal' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive — leave on time', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: '40 min class', dot: 'purple' },
+      { time: '10:55–11:15', title: 'Drive home + decompress', sub: 'Wind down from social energy', dot: 'gray' },
+    ],
+    low: [
+      { time: '8:45–9:00', title: 'Bare minimum routine', sub: 'Meds, comfy clothes, water', dot: 'pink' },
+      { time: '9:00–9:15', title: 'Puppy enrichment only', sub: 'Lick mat counts as enrichment', dot: 'pink' },
+      { time: '9:15–9:45', title: 'Prep & rest before drive', sub: 'Sit, breathe, no extras', dot: 'gray' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: 'Modify movements as needed', dot: 'purple' },
+      { time: '10:55–11:30', title: 'Drive home + full rest', sub: 'Cancel anything else this morning', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Thu', hasPilates: true, type: 'pilates',
+    note: 'End of week stretch. Honour your body — enrichment is always enough.',
+    normal: [
+      { time: '8:30–8:50', title: 'Wake up & hydrate', sub: 'Gentle start, water + meds', dot: 'amber' },
+      { time: '8:50–9:20', title: 'Morning routine', sub: 'Get dressed incl. Pilates gear', dot: 'amber' },
+      { time: '9:20–9:45', title: 'Puppy time', sub: 'Short walk or enrichment', dot: 'teal' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive — leave on time', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: '40 min class', dot: 'purple' },
+      { time: '10:55–11:15', title: 'Drive home + decompress', sub: 'Wind down from social energy', dot: 'gray' },
+    ],
+    low: [
+      { time: '8:45–9:00', title: 'Bare minimum routine', sub: 'Meds, comfy clothes, water', dot: 'pink' },
+      { time: '9:00–9:15', title: 'Puppy enrichment only', sub: 'Lick mat counts as enrichment', dot: 'pink' },
+      { time: '9:15–9:45', title: 'Prep & rest before drive', sub: 'Sit, breathe, no extras', dot: 'gray' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: 'Modify movements as needed', dot: 'purple' },
+      { time: '10:55–11:30', title: 'Drive home + full rest', sub: 'Cancel anything else this morning', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Fri', hasPilates: true, type: 'pilates',
+    note: 'After class, the day is yours. Protect your afternoon energy.',
+    normal: [
+      { time: '8:30–8:50', title: 'Wake up & hydrate', sub: 'Gentle start, water + meds', dot: 'amber' },
+      { time: '8:50–9:20', title: 'Morning routine', sub: 'Get dressed incl. Pilates gear', dot: 'amber' },
+      { time: '9:20–9:45', title: 'Puppy time', sub: 'Short walk or enrichment', dot: 'teal' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive — leave on time', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: '40 min class', dot: 'purple' },
+      { time: '10:55–11:30', title: 'Drive home + decompress', sub: 'End of work week — treat yourself gently', dot: 'gray' },
+    ],
+    low: [
+      { time: '8:45–9:00', title: 'Bare minimum routine', sub: 'Meds, comfy clothes, water', dot: 'pink' },
+      { time: '9:00–9:15', title: 'Puppy enrichment only', sub: 'Lick mat counts as enrichment', dot: 'pink' },
+      { time: '9:15–9:45', title: 'Prep & rest before drive', sub: 'Sit, breathe, no extras', dot: 'gray' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: 'Modify movements as needed', dot: 'purple' },
+      { time: '10:55–11:30', title: 'Drive home + full rest', sub: 'Weekend starts now — rest hard', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Sat', hasPilates: true, type: 'pilates',
+    note: 'Saturday class = done for the week. Protect your afternoon.',
+    normal: [
+      { time: '8:30–8:50', title: 'Wake up & hydrate', sub: 'Weekend pace — no rush', dot: 'amber' },
+      { time: '8:50–9:20', title: 'Morning routine', sub: 'Get dressed incl. Pilates gear', dot: 'amber' },
+      { time: '9:20–9:45', title: 'Puppy time', sub: 'Weekend walk or enrichment', dot: 'teal' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: '40 min class', dot: 'purple' },
+      { time: '10:55–11:30', title: 'Drive home + slow morning', sub: 'Brunch, couch, whatever feels good', dot: 'gray' },
+    ],
+    low: [
+      { time: '8:45–9:00', title: 'Bare minimum routine', sub: 'Meds, comfy clothes, water', dot: 'pink' },
+      { time: '9:00–9:15', title: 'Puppy enrichment only', sub: 'Lick mat counts as enrichment', dot: 'pink' },
+      { time: '9:15–9:45', title: 'Prep & rest before drive', sub: 'Sit, breathe, no extras', dot: 'gray' },
+      { time: '9:45–10:00', title: 'Drive to class', sub: '15 min drive', dot: 'purple' },
+      { time: '10:15–10:55', title: 'Pilates class', sub: 'Modify or rest in class', dot: 'purple' },
+      { time: '10:55–12:00', title: 'Drive home + full rest', sub: 'No plans after. Weekend mode.', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Sun', hasPilates: false, type: 'rest',
+    note: 'Sunday is sacred rest. No schedule, no guilt.',
+    normal: [
+      { time: 'No fixed time', title: 'True rest day', sub: 'No alarms, no schedule', dot: 'amber' },
+      { time: 'Whenever', title: 'Puppy time', sub: 'Walk when you feel like it, or enrichment', dot: 'teal' },
+      { time: 'Your pace', title: 'Gentle prep for the week', sub: 'Optional: lay out gear for tomorrow', dot: 'gray' },
+    ],
+    low: [
+      { time: 'Whenever', title: 'No expectations today', sub: 'Meds when you wake, nothing else required', dot: 'pink' },
+      { time: 'Whenever', title: 'Enrichment only', sub: 'Dogs are fine with a snuffle mat', dot: 'pink' },
+      { time: 'Whenever', title: 'Rest completely', sub: 'Screens, warmth, zero obligations', dot: 'gray' },
+    ]
+  }
+];
+
+// Afternoon — each day has gym + no-gym variants, plus low-spoon versions
+const afternoonDays = [
+  {
+    name: 'Mon', hasGym: true, type: 'gym',
+    note: 'Monday afternoon is a great gym day — fresh start to the week with no Pilates this morning.',
+    gymNormal: [
+      { time: '12:00–12:30', title: 'Lunch + fuel up', sub: 'Eat properly before the gym', dot: 'amber' },
+      { time: '12:30–1:00', title: 'Get ready + drive', sub: 'Gym kit on, 15 min drive', dot: 'green' },
+      { time: '1:15–1:45', title: 'Cycling', sub: '30 min steady-state or intervals', dot: 'blue' },
+      { time: '1:45–2:30', title: 'Strength workout', sub: '45 min — push, pull or legs', dot: 'teal' },
+      { time: '2:30–2:45', title: 'Cool down + drive home', sub: 'Stretch, hydrate, 15 min home', dot: 'green' },
+      { time: '3:00–3:30', title: 'Recovery window', sub: 'Protein, rest, no screens if possible', dot: 'gray' },
+    ],
+    gymLow: [
+      { time: '12:30–12:45', title: 'Gentle fuel up', sub: 'Easy food, no pressure', dot: 'pink' },
+      { time: '12:45–1:00', title: 'Drive to gym', sub: '15 min drive', dot: 'green' },
+      { time: '1:15–1:40', title: 'Cycling only', sub: 'Easy pace — no pressure on intensity', dot: 'blue' },
+      { time: '1:40–2:00', title: 'Light strength or skip', sub: 'One circuit or just leave — both are valid', dot: 'pink' },
+      { time: '2:00–2:20', title: 'Drive home', sub: '15 min, then straight to couch', dot: 'green' },
+      { time: '2:20+', title: 'Full rest', sub: 'You showed up — that is enough', dot: 'gray' },
+    ],
+    noGymNormal: [
+      { time: '12:00–12:30', title: 'Lunch + rest', sub: 'Eat at your own pace', dot: 'amber' },
+      { time: '12:30–2:00', title: 'Free afternoon', sub: 'No obligations — decompress fully', dot: 'gray' },
+      { time: '2:00–3:00', title: 'Light activity (optional)', sub: 'Short walk, stretching, or gentle movement', dot: 'teal' },
+      { time: '3:00+', title: 'Wind down', sub: 'Whatever recharges you', dot: 'gray' },
+    ],
+    noGymLow: [
+      { time: 'Whenever', title: 'Rest afternoon', sub: 'No gym, no pressure — full rest day', dot: 'pink' },
+      { time: 'Whenever', title: 'Gentle nourishment', sub: 'Easy food when hungry', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Tue', hasGym: true, type: 'gym',
+    note: 'Pilates this morning + gym afternoon = a full movement day. Listen to your body — skip gym if Pilates was enough.',
+    gymNormal: [
+      { time: '1:00–1:30', title: 'Lunch + rest after Pilates', sub: 'Let the morning settle first', dot: 'amber' },
+      { time: '1:30–2:00', title: 'Get ready + drive', sub: 'Gym kit on, 15 min drive', dot: 'green' },
+      { time: '2:00–2:30', title: 'Cycling', sub: '30 min — lighter if Pilates was hard', dot: 'blue' },
+      { time: '2:30–3:15', title: 'Strength workout', sub: '45 min — avoid muscles used in Pilates', dot: 'teal' },
+      { time: '3:15–3:30', title: 'Cool down + drive home', sub: 'Stretch well, 15 min home', dot: 'green' },
+      { time: '3:30–4:00', title: 'Recovery window', sub: 'Protein, rest, hydrate', dot: 'gray' },
+    ],
+    gymLow: [
+      { time: '1:00–1:30', title: 'Rest after Pilates', sub: 'Horizontal if possible', dot: 'pink' },
+      { time: '1:30–1:45', title: 'Drive to gym (if still going)', sub: 'Only go if you genuinely have energy', dot: 'green' },
+      { time: '2:00–2:20', title: 'Cycling only', sub: 'Easy spin — 20 min max', dot: 'blue' },
+      { time: '2:20+', title: 'Drive home + full rest', sub: 'Skip strength today — Pilates was enough', dot: 'pink' },
+    ],
+    noGymNormal: [
+      { time: '1:00–1:30', title: 'Lunch after Pilates', sub: 'Refuel properly', dot: 'amber' },
+      { time: '1:30–3:00', title: 'Rest + recovery', sub: 'Pilates was the workout today — honour that', dot: 'gray' },
+      { time: '3:00+', title: 'Gentle afternoon', sub: 'Walk dogs again or light activity', dot: 'teal' },
+    ],
+    noGymLow: [
+      { time: '1:00+', title: 'Full rest after Pilates', sub: 'Pilates was enough — rest completely', dot: 'pink' },
+      { time: 'Whenever', title: 'Nourish and hydrate', sub: 'Easy food, stay lying down if needed', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Wed', hasGym: true, type: 'gym',
+    note: 'Midweek — same as Tuesday. If energy is low, skip gym and bank it for Thursday.',
+    gymNormal: [
+      { time: '1:00–1:30', title: 'Lunch + rest after Pilates', sub: 'Let the morning settle first', dot: 'amber' },
+      { time: '1:30–2:00', title: 'Get ready + drive', sub: 'Gym kit on, 15 min drive', dot: 'green' },
+      { time: '2:00–2:30', title: 'Cycling', sub: '30 min — steady pace', dot: 'blue' },
+      { time: '2:30–3:15', title: 'Strength workout', sub: '45 min session', dot: 'teal' },
+      { time: '3:15–3:30', title: 'Cool down + drive home', sub: 'Stretch well, 15 min home', dot: 'green' },
+      { time: '3:30–4:00', title: 'Recovery window', sub: 'Protein, rest, hydrate', dot: 'gray' },
+    ],
+    gymLow: [
+      { time: '1:00–1:30', title: 'Rest after Pilates', sub: 'Horizontal if possible', dot: 'pink' },
+      { time: '1:30–1:45', title: 'Drive to gym (if still going)', sub: 'Only go if you genuinely have energy', dot: 'green' },
+      { time: '2:00–2:20', title: 'Cycling only', sub: 'Easy spin — 20 min max', dot: 'blue' },
+      { time: '2:20+', title: 'Drive home + full rest', sub: 'No shame in a short session', dot: 'pink' },
+    ],
+    noGymNormal: [
+      { time: '1:00–1:30', title: 'Lunch after Pilates', sub: 'Refuel properly', dot: 'amber' },
+      { time: '1:30–3:00', title: 'Rest + recovery', sub: 'Pilates was the workout today', dot: 'gray' },
+      { time: '3:00+', title: 'Gentle afternoon', sub: 'Light walk or quiet activity', dot: 'teal' },
+    ],
+    noGymLow: [
+      { time: '1:00+', title: 'Full rest after Pilates', sub: 'Nothing else needed today', dot: 'pink' },
+      { time: 'Whenever', title: 'Nourish and hydrate', sub: 'Easy food, stay warm', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Thu', hasGym: true, type: 'gym',
+    note: 'End of the Pilates run — you\'ve nearly made it through the week. Be kind to yourself.',
+    gymNormal: [
+      { time: '1:00–1:30', title: 'Lunch + rest after Pilates', sub: 'Proper fuel after the morning', dot: 'amber' },
+      { time: '1:30–2:00', title: 'Get ready + drive', sub: 'Gym kit on, 15 min drive', dot: 'green' },
+      { time: '2:00–2:30', title: 'Cycling', sub: '30 min — go easy, it\'s Thursday', dot: 'blue' },
+      { time: '2:30–3:15', title: 'Strength workout', sub: '45 min — lighter load if tired', dot: 'teal' },
+      { time: '3:15–3:30', title: 'Cool down + drive home', sub: 'Stretch well, 15 min home', dot: 'green' },
+      { time: '3:30–4:00', title: 'Recovery window', sub: 'Protein, horizontal, recharge', dot: 'gray' },
+    ],
+    gymLow: [
+      { time: '1:00–1:30', title: 'Rest after Pilates', sub: 'Body has done a lot this week', dot: 'pink' },
+      { time: '1:30–1:45', title: 'Drive to gym (if still going)', sub: 'Check in with yourself first', dot: 'green' },
+      { time: '2:00–2:20', title: 'Cycling only', sub: 'Very easy pace, just move gently', dot: 'blue' },
+      { time: '2:20+', title: 'Drive home + rest', sub: 'Tomorrow is Friday — save energy', dot: 'pink' },
+    ],
+    noGymNormal: [
+      { time: '1:00–1:30', title: 'Lunch after Pilates', sub: 'Refuel, sit down properly', dot: 'amber' },
+      { time: '1:30–3:00', title: 'Rest afternoon', sub: 'Pilates carried the day — rest is productive', dot: 'gray' },
+      { time: '3:00+', title: 'Quiet activity', sub: 'Walk, read, gentle stretch', dot: 'teal' },
+    ],
+    noGymLow: [
+      { time: '1:00+', title: 'Rest fully', sub: 'Pilates + gym fatigue accumulates — honour it', dot: 'pink' },
+      { time: 'Whenever', title: 'Gentle nourishment', sub: 'Warm food, horizontal time', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Fri', hasGym: true, type: 'gym',
+    note: 'Last Pilates day of the week. Gym today is optional — you\'ve already done 4 Pilates sessions.',
+    gymNormal: [
+      { time: '1:00–1:30', title: 'Lunch after Pilates', sub: 'Celebrate making it to Friday', dot: 'amber' },
+      { time: '1:30–2:00', title: 'Get ready + drive', sub: 'Optional gym — only if you want to', dot: 'green' },
+      { time: '2:00–2:30', title: 'Cycling', sub: '30 min — easy Friday pace', dot: 'blue' },
+      { time: '2:30–3:00', title: 'Light strength', sub: 'Shorter session, honour the week you\'ve had', dot: 'teal' },
+      { time: '3:00–3:15', title: 'Drive home', sub: '15 min, then weekend begins', dot: 'green' },
+      { time: '3:15+', title: 'Weekend starts', sub: 'Full permission to do nothing', dot: 'gray' },
+    ],
+    gymLow: [
+      { time: '1:00–2:00', title: 'Rest after Pilates', sub: 'Pilates is enough on a low-spoon Friday', dot: 'pink' },
+      { time: '2:00+', title: 'Weekend mode begins', sub: 'Skip gym — you\'ve done five days of movement', dot: 'pink' },
+    ],
+    noGymNormal: [
+      { time: '1:00–1:30', title: 'Lunch after Pilates', sub: 'End of the Pilates week — you did it', dot: 'amber' },
+      { time: '1:30+', title: 'Free afternoon', sub: 'No obligations — early weekend', dot: 'gray' },
+    ],
+    noGymLow: [
+      { time: '1:00+', title: 'Full rest', sub: 'Pilates + 4-day week is a lot — rest hard', dot: 'pink' },
+      { time: 'Whenever', title: 'Self care', sub: 'Heat, comfort food, puppy cuddles', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Sat', hasGym: false, type: 'rest',
+    note: 'Saturday Pilates is the last class of the week. Afternoon is yours — gym only if energy allows.',
+    gymNormal: [
+      { time: '12:00–12:30', title: 'Brunch + recharge', sub: 'Slow Saturday meal, no rushing', dot: 'amber' },
+      { time: '12:30–1:00', title: 'Drive to gym', sub: '15 min — only go if you genuinely want to', dot: 'green' },
+      { time: '1:00–1:30', title: 'Cycling', sub: 'Easy weekend spin', dot: 'blue' },
+      { time: '1:30–2:15', title: 'Strength', sub: 'Light to moderate session', dot: 'teal' },
+      { time: '2:15–2:30', title: 'Drive home', sub: '15 min', dot: 'green' },
+      { time: '2:30+', title: 'Weekend rest', sub: 'Nothing else needed today', dot: 'gray' },
+    ],
+    gymLow: [
+      { time: '12:00+', title: 'Full rest after Pilates', sub: 'Pilates + gym is too much on low spoons — skip it', dot: 'pink' },
+      { time: 'Whenever', title: 'Nourish & recover', sub: 'Warm food, dogs, couch', dot: 'gray' },
+    ],
+    noGymNormal: [
+      { time: '12:00–1:00', title: 'Slow brunch', sub: 'Take your time, enjoy the weekend', dot: 'amber' },
+      { time: '1:00+', title: 'Free afternoon', sub: 'Puppy walk, rest, or whatever feels good', dot: 'gray' },
+    ],
+    noGymLow: [
+      { time: '12:00+', title: 'Rest afternoon', sub: 'Pilates was enough — full permission to rest', dot: 'pink' },
+      { time: 'Whenever', title: 'Gentle care', sub: 'Warmth, comfort, no expectations', dot: 'gray' },
+    ]
+  },
+  {
+    name: 'Sun', hasGym: false, type: 'rest',
+    note: 'Sunday is sacred. No gym, no schedule — full rest and recharge for the week ahead.',
+    gymNormal: [],
+    gymLow: [],
+    noGymNormal: [
+      { time: 'No fixed time', title: 'Completely free day', sub: 'No schedule, no obligations', dot: 'amber' },
+      { time: 'Whenever', title: 'Puppy time', sub: 'Walk or enrichment when you feel like it', dot: 'teal' },
+      { time: 'Afternoon', title: 'Gentle prep (optional)', sub: 'Lay out gym kit or Pilates gear if it helps tomorrow', dot: 'gray' },
+    ],
+    noGymLow: [
+      { time: 'Whenever', title: 'Rest completely', sub: 'No expectations, no plans', dot: 'pink' },
+      { time: 'Whenever', title: 'Enrichment only', sub: 'Dogs and couch — that\'s it', dot: 'gray' },
+    ]
+  }
+];
+
+// ── PROFILE / PERSISTENCE ─────────────────────────────────────────────────
+const STORAGE_KEY = 'myRoutineProfile';
+
+const defaultProfile = {
+  name: '',
+  lowSpoon: false,
+  gymChoice: [true, true, true, true, true, true, false]
+};
+
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign({}, defaultProfile, JSON.parse(raw));
+  } catch(e) {}
+  return Object.assign({}, defaultProfile);
+}
+
+function saveProfile() {
+  const nameEl = document.getElementById('profileName');
+  const profile = {
+    name: nameEl ? nameEl.value.trim() : loadProfile().name,
+    lowSpoon: isLow(),
+    gymChoice: [...gymChoice]
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch(e) {}
+}
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let activeMorningDay = 0;
+let activeAfternoonDay = 0;
+let gymChoice = [true, true, true, true, true, true, false];
+
+function getTodayIndex() {
+  const map = [6, 0, 1, 2, 3, 4, 5];
+  return map[new Date().getDay()];
+}
+
+function isLow() {
+  return document.getElementById('globalLow').checked;
+}
+
+// ── SYNC TOGGLES ──────────────────────────────────────────────────────────
+function syncToggle() {
+  const val = isLow();
+  document.getElementById('morningLow').checked = val;
+  document.getElementById('afternoonLow').checked = val;
+  renderMorningBlocks();
+  renderAfternoonBlocks();
+  saveProfile();
+}
+
+function syncFromChild(source) {
+  const val = document.getElementById(source).checked;
+  document.getElementById('globalLow').checked = val;
+  document.getElementById('morningLow').checked = val;
+  document.getElementById('afternoonLow').checked = val;
+  renderMorningBlocks();
+  renderAfternoonBlocks();
+  saveProfile();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+function goTo(screen) {
+  document.getElementById('homeScreen').classList.add('slide-left');
+  document.getElementById(screen + 'Screen').classList.remove('hidden');
+  document.getElementById(screen + 'Screen').scrollTop = 0;
+}
+
+function goHome() {
+  document.getElementById('morningScreen').classList.add('hidden');
+  document.getElementById('afternoonScreen').classList.add('hidden');
+  document.getElementById('homeScreen').classList.remove('slide-left');
+}
+
+function goToProfile() {
+  document.getElementById('profileLow').checked = isLow();
+  buildGymDefaults();
+  document.getElementById('homeScreen').classList.add('slide-left');
+  document.getElementById('profileScreen').classList.remove('hidden');
+  document.getElementById('profileScreen').scrollTop = 0;
+}
+
+function goHomeFromProfile() {
+  const nameInput = document.getElementById('profileName').value.trim();
+  saveProfile();
+  applyProfileToHome(nameInput);
+  document.getElementById('profileScreen').classList.add('hidden');
+  document.getElementById('homeScreen').classList.remove('slide-left');
+}
+
+function applyProfileToHome(name) {
+  const display = document.getElementById('profileNameDisplay');
+  const avatar = document.getElementById('profileAvatar');
+  const avatarLarge = document.getElementById('profileAvatarLarge');
+  if (name) {
+    display.textContent = name;
+    const initial = name.charAt(0).toUpperCase();
+    avatar.textContent = initial;
+    if (avatarLarge) avatarLarge.textContent = initial;
+  } else {
+    display.textContent = 'My Routine';
+    avatar.textContent = '✦';
+    if (avatarLarge) avatarLarge.textContent = '✦';
+  }
+}
+
+function previewName(val) {
+  applyProfileToHome(val.trim());
+}
+
+function profileLowChanged() {
+  const val = document.getElementById('profileLow').checked;
+  document.getElementById('globalLow').checked = val;
+  document.getElementById('morningLow').checked = val;
+  document.getElementById('afternoonLow').checked = val;
+  renderMorningBlocks();
+  renderAfternoonBlocks();
+  saveProfile();
+}
+
+function buildGymDefaults() {
+  const dayNames = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const dayNotes = ['No Pilates','Pilates','Pilates','Pilates','Pilates','Pilates','Rest'];
+  const canGymDays = [true,true,true,true,true,true,false];
+  const el = document.getElementById('gymDefaults');
+  if (!el) return;
+  el.innerHTML = dayNames.map((name, i) => {
+    if (!canGymDays[i]) return `
+      <div class="gym-default-row">
+        <div class="gym-default-day">${name} <span>${dayNotes[i]}</span></div>
+        <div style="font-size:12px;color:var(--text-tertiary)">Rest day</div>
+      </div>`;
+    return `
+      <div class="gym-default-row">
+        <div class="gym-default-day">${name} <span>${dayNotes[i]}</span></div>
+        <label class="gym-switch-sm">
+          <input type="checkbox" ${gymChoice[i] ? 'checked' : ''} onchange="toggleGymDefault(${i}, this.checked)">
+          <span class="gym-knob-sm"></span>
+        </label>
+      </div>`;
+  }).join('');
+}
+
+function toggleGymDefault(i, val) {
+  gymChoice[i] = val;
+  const chooser = document.getElementById('gymchooser-' + i);
+  if (chooser) {
+    chooser.querySelectorAll('.gym-opt').forEach((el, j) => {
+      el.classList.toggle('active', j === (val ? 0 : 1));
+    });
+  }
+  renderAfternoonBlocksForDay(i);
+  saveProfile();
+}
+
+// ── MORNING BUILD ─────────────────────────────────────────────────────────
+function buildMorning() {
+  const tabsEl = document.getElementById('morningTabs');
+  const viewsEl = document.getElementById('morningViews');
+  tabsEl.innerHTML = morningDays.map((d, i) =>
+    `<div class="tab morning-tab ${i === activeMorningDay ? 'active' : ''}" onclick="switchMorningDay(${i})">${d.name}</div>`
+  ).join('');
+  viewsEl.innerHTML = morningDays.map((d, i) => {
+    const badge = d.hasPilates
+      ? `<div class="day-badge pilates"><span class="bdot"></span>Pilates day</div>`
+      : `<div class="day-badge rest-badge"><span class="bdot"></span>Rest day</div>`;
+    return `<div class="day-view ${i === activeMorningDay ? 'visible' : ''}" id="mview-${i}">
+      ${badge}
+      <div class="blocks" id="mblocks-${i}"></div>
+      <div class="note-card note-morning">${d.note}</div>
+    </div>`;
+  }).join('');
+  renderMorningBlocks();
+}
+
+function renderMorningBlocks() {
+  const low = isLow();
+  morningDays.forEach((d, i) => {
+    const el = document.getElementById('mblocks-' + i);
+    if (!el) return;
+    const blocks = low ? d.low : d.normal;
+    el.innerHTML = blocks.map(b => `
+      <div class="block ${b.dot}">
+        <div class="bdot-wrap"><div class="block-dot dot-${b.dot}"></div></div>
+        <div class="block-body">
+          <div class="block-title">${b.title}</div>
+          <div class="block-sub">${b.sub}</div>
+        </div>
+        <div class="block-time">${b.time}</div>
+      </div>`).join('');
+  });
+}
+
+function switchMorningDay(i) {
+  document.querySelectorAll('#morningViews .day-view').forEach(v => v.classList.remove('visible'));
+  document.querySelectorAll('#morningTabs .tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('mview-' + i).classList.add('visible');
+  document.querySelectorAll('#morningTabs .tab')[i].classList.add('active');
+  activeMorningDay = i;
+}
+
+// ── AFTERNOON BUILD ───────────────────────────────────────────────────────
+function buildAfternoon() {
+  const tabsEl = document.getElementById('afternoonTabs');
+  const viewsEl = document.getElementById('afternoonViews');
+  tabsEl.innerHTML = afternoonDays.map((d, i) =>
+    `<div class="tab afternoon-tab ${i === activeAfternoonDay ? 'active' : ''}" onclick="switchAfternoonDay(${i})">${d.name}</div>`
+  ).join('');
+  viewsEl.innerHTML = afternoonDays.map((d, i) => {
+    const canGym = d.gymNormal && d.gymNormal.length > 0;
+    const chooser = canGym ? `
+      <div class="gym-chooser" id="gymchooser-${i}">
+        <div class="gym-chooser-title">This afternoon</div>
+        <div class="gym-opts">
+          <div class="gym-opt ${gymChoice[i] ? 'active' : ''}" onclick="setGym(${i}, true)">Going to gym</div>
+          <div class="gym-opt ${!gymChoice[i] ? 'active' : ''}" onclick="setGym(${i}, false)">Skipping gym</div>
+        </div>
+      </div>` : '';
+    const badge = canGym
+      ? `<div class="day-badge gym"><span class="bdot"></span>Gym optional</div>`
+      : `<div class="day-badge rest-badge"><span class="bdot"></span>Rest afternoon</div>`;
+    return `<div class="day-view ${i === activeAfternoonDay ? 'visible' : ''}" id="aview-${i}">
+      ${badge}
+      ${chooser}
+      <div class="blocks" id="ablocks-${i}"></div>
+      <div class="note-card note-afternoon">${d.note}</div>
+    </div>`;
+  }).join('');
+  renderAfternoonBlocks();
+}
+
+function setGym(dayIdx, going) {
+  gymChoice[dayIdx] = going;
+  const chooser = document.getElementById('gymchooser-' + dayIdx);
+  if (chooser) {
+    chooser.querySelectorAll('.gym-opt').forEach((el, i) => {
+      el.classList.toggle('active', i === (going ? 0 : 1));
+    });
+  }
+  renderAfternoonBlocksForDay(dayIdx);
+  saveProfile();
+}
+
+function renderAfternoonBlocks() {
+  afternoonDays.forEach((_, i) => renderAfternoonBlocksForDay(i));
+}
+
+function renderAfternoonBlocksForDay(i) {
+  const d = afternoonDays[i];
+  const el = document.getElementById('ablocks-' + i);
+  if (!el) return;
+  const low = isLow();
+  const going = gymChoice[i];
+  let blocks;
+  if (going && d.gymNormal && d.gymNormal.length) {
+    blocks = low ? d.gymLow : d.gymNormal;
+  } else {
+    blocks = low ? d.noGymLow : d.noGymNormal;
+  }
+  el.innerHTML = blocks.map(b => `
+    <div class="block ${b.dot}">
+      <div class="bdot-wrap"><div class="block-dot dot-${b.dot}"></div></div>
+      <div class="block-body">
+        <div class="block-title">${b.title}</div>
+        <div class="block-sub">${b.sub}</div>
+      </div>
+      <div class="block-time">${b.time}</div>
+    </div>`).join('');
+}
+
+function switchAfternoonDay(i) {
+  document.querySelectorAll('#afternoonViews .day-view').forEach(v => v.classList.remove('visible'));
+  document.querySelectorAll('#afternoonTabs .tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('aview-' + i).classList.add('visible');
+  document.querySelectorAll('#afternoonTabs .tab')[i].classList.add('active');
+  activeAfternoonDay = i;
+}
+
+// ── HOME DATE / GREETING ──────────────────────────────────────────────────
+function initHome() {
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  document.getElementById('timeGreet').textContent = greet;
+  document.getElementById('homeDate').textContent =
+    now.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+  const todayIdx = getTodayIndex();
+  activeMorningDay = todayIdx;
+  activeAfternoonDay = todayIdx;
+
+  const profile = loadProfile();
+  gymChoice = profile.gymChoice && profile.gymChoice.length === 7 ? [...profile.gymChoice] : [...defaultProfile.gymChoice];
+
+  document.getElementById('globalLow').checked = profile.lowSpoon;
+  document.getElementById('morningLow').checked = profile.lowSpoon;
+  document.getElementById('afternoonLow').checked = profile.lowSpoon;
+
+  if (profile.name) {
+    document.getElementById('profileName').value = profile.name;
+    applyProfileToHome(profile.name);
+  }
+
+  initHome();
+  buildMorning();
+  buildAfternoon();
+});
+</script>
+<!-- ════════════════ PROFILE SCREEN ════════════════ -->
+<div class="screen hidden" id="profileScreen">
+  <div class="top-bar">
+    <div class="back-btn" onclick="goHomeFromProfile()">←</div>
+    <div class="top-bar-title">Your Profile</div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-avatar-large" id="profileAvatarLarge">✦</div>
+    <div class="profile-field-label">Your name</div>
+    <input
+      type="text"
+      id="profileName"
+      class="profile-input"
+      placeholder="e.g. Sophie"
+      maxlength="30"
+      oninput="previewName(this.value)"
+    >
+    <div class="profile-field-hint">Used to personalise your greeting on the home screen.</div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-section-title">Default gym days</div>
+    <div class="profile-section-sub">Set which days you usually plan to go to the gym. You can always change this day-to-day in the afternoon routine.</div>
+    <div class="gym-defaults" id="gymDefaults"></div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-section-title">Low-spoon mode</div>
+    <div class="profile-section-sub">Turn this on here to save it as your default. You can always toggle it on the home screen too.</div>
+    <div class="profile-toggle-row">
+      <span class="profile-toggle-label">Enable low-spoon mode by default</span>
+      <label class="switch">
+        <input type="checkbox" id="profileLow" onchange="profileLowChanged()">
+        <span class="knob"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-save-btn" onclick="goHomeFromProfile()">Save & go back</div>
+  </div>
+</div>
+
+<!-- Hidden profile name input used by JS (real input is in profileScreen) -->
+
+</body>
+</html>
